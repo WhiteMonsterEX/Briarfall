@@ -23,6 +23,8 @@ try:
     from PIL import Image
 except ImportError:
     subprocess.run([sys.executable,'-m','pip','install','--break-system-packages','Pillow'],check=True)
+    import site
+    site.addsitedir(site.getusersitepackages())
     from PIL import Image
 im=Image.open(io.BytesIO(icon)).convert('RGB')
 for size in [192,512]:
