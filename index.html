@@ -5,10 +5,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Briarfall">
-<link rel="manifest" href="./manifest.webmanifest?v=062">
+<link rel="manifest" href="./manifest.webmanifest?v=063">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#071f26">
-<link rel="preload" href="./v062/vista.webp" as="image"><title>Briarfall v0.6.2 · Seamless Experience</title>
+<link rel="preload" href="./v062/vista.webp" as="image"><title>Briarfall v0.6.3 · Battle Immersion</title>
 <style>@font-face{font-family:Display;font-display:swap;src:url(./v062/CormorantGaramond_700Bold.woff);font-weight:700}
 @font-face{font-family:DM;font-display:swap;src:url(./v062/DMSans_400Regular.woff)}
 @font-face{font-family:DM;font-display:swap;src:url(./v062/DMSans_700Bold.woff);font-weight:700}
@@ -440,98 +440,142 @@ dialog:focus{outline:none}
  .match.commanding:has(#ability:not([hidden])){--battle-width:min(100vw,calc((100dvh - var(--t) - var(--b) - 139px)/1.49))}
 }
 
-/* Seamless Experience: reserve actual HUD and safe-area space. The board
-   remains a 4:5 viewport; hand size is independent of the canvas bitmap. */
-body[data-scene=match],body[data-scene=match] main{overscroll-behavior:none;touch-action:none;overflow:hidden}
-.match{height:100dvh;max-height:100dvh}
-.match .hand button{touch-action:none}
-.match .field{flex:none}
+
+/* Battle Immersion. The scene occupies the visual viewport. Only the input
+   surface is aspect-fitted. Reflected terrain continues underneath the HUD. */
+button[data-do],button[data-do] *{touch-action:manipulation;-webkit-touch-callout:none}
+button[data-do]>*{pointer-events:none}
+dialog button[data-do^="upgrade-"]{min-height:48px;transform:none!important;font-variant-numeric:tabular-nums}
+html:has(body[data-scene=match]),body[data-scene=match]{overscroll-behavior:none;overflow:hidden}
+body[data-scene=match] :is(#land,#flecks,#shade){display:none}
+body[data-scene=match] #app{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;overflow:hidden;touch-action:none;overscroll-behavior:none}
+#app .match{
+ --t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);
+ --l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);
+ --w:calc(100vw - var(--l) - var(--r));--h:calc(100dvh - var(--t) - var(--b));
+ --top:clamp(44px,6.6dvh,62px);--card:clamp(52px,min(27vw,13dvh),166px);
+ --bottom:calc(var(--card) + 44px);--room:calc(var(--h) - var(--top) - var(--bottom));
+ --board:min(var(--w),calc(var(--room)*.8));
+ position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;
+ isolation:isolate;overflow:hidden;touch-action:none;padding:0;margin:0;background:#082021
+}
+#app .match:before{content:'';position:absolute;inset:-5%;background:var(--terrain) center/cover;filter:blur(12px) brightness(.47);pointer-events:none}
+#app .match .field{
+ position:absolute;left:calc(var(--l) + (var(--w) - var(--board))*.5);
+ top:calc(var(--t) + var(--top) + (var(--room) - var(--board)*1.25)*.5);
+ width:var(--board);height:calc(var(--board)*1.25);max-width:none;max-height:none;
+ border:none;border-radius:0;box-shadow:none;background:var(--terrain) center/100% 100%;margin:0
+}
+#app .field:before,#app .field:after{content:'';position:absolute;inset:0;pointer-events:none;transform:translateY(-100%) scaleY(-1);background:linear-gradient(transparent,#031a21ed 32%),var(--terrain) center/100% 100%;mask-image:linear-gradient(black 12%,transparent 40%)}
+#app .field:after{transform:translateY(100%) scaleY(-1);background-image:linear-gradient(#031a21ed 68%,transparent),var(--terrain);mask-image:linear-gradient(transparent 60%,black 88%)}
+#app .match #board{border-radius:0;touch-action:none}
+#app .match .panel{position:absolute;z-index:2;max-width:none;max-height:none;min-width:0;min-height:0;margin:0;box-shadow:none;border:none;border-radius:0;background:none}
+#app .match .status{top:0;inset-inline:0;width:100%;height:calc(var(--t) + var(--top));padding:var(--t) calc(var(--r) + 4px) 0 calc(var(--l) + 9px);display:grid;grid-template-columns:1fr 1fr 1fr 44px;align-items:center;gap:4px;background:linear-gradient(#03171ef5 20%,#03171ecc 76%,#03171e96)}
+#app .match .combatant{display:flex;gap:7px;align-items:center;justify-content:center;min-width:0}
+#app .match .combatant .avatar{display:block;width:clamp(28px,4.4dvh,44px);border-width:1px;box-shadow:none}
+#app .match .combatant b{margin:0;font:700 21px DM}
+#app .match .combatant span:not(.avatar),#app .match .matchInfo,#app .match .handHead h3{display:none}
+#app .match .timing{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+#app .match .timing small{display:block;white-space:nowrap;max-width:none;letter-spacing:1px;font-size:9px;line-height:1.1}
+#app .match .timing b{font:700 clamp(20px,3dvh,29px)/1.06 DM;font-variant-numeric:tabular-nums}
+#app .match .status .square{width:44px;height:44px;min-width:0;box-shadow:none;background:none;border:none;padding:0;margin:0}
+#app .match .status .square svg{width:22px}
+#app .match .controls{
+ inset:auto 0 0;width:100%;height:calc(var(--bottom) + var(--b));padding:10px calc(var(--r) + 8px) calc(var(--b) + 4px) calc(var(--l) + 8px);
+ display:grid;grid-template-columns:14% minmax(0,1fr);grid-template-rows:var(--card) 24px;align-items:center;gap:5px 9px;
+ background:linear-gradient(#031b2280,#041a22ed 30%,#021218 100%)
+}
+#app .match .hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(5px,1.7vw,13px);width:100%;max-width:none;margin:0}
+#app .match .hand .card{aspect-ratio:auto;width:100%;height:var(--card);min-height:0;touch-action:none;border-width:1px;box-shadow:0 2px 5px #0008;transition:transform .12s,box-shadow .12s}
+#app .match .hand .card.picked{transform:translateY(-6px);border-color:#efffff;box-shadow:0 0 0 2px #a8ffec,0 0 14px #15d4af}
+#app .match .hand .card.poor.picked{box-shadow:0 0 0 2px #ff966f}
+#app .match .hand .cardName{bottom:4%;font-size:clamp(9px,12.4cqi,15px);line-height:1.04;overflow-wrap:anywhere}
+#app .match .hand .card .cost{left:-4px;top:-4px;border-width:1px}
+#app .match .hand .art{width:min(calc(100% - 2px),var(--card));inset:1px auto auto 50%;transform:translateX(-50%);aspect-ratio:1;height:auto}
+#app .match .handHead{justify-content:center}
+#app .match .upcoming{width:100%;max-width:none;flex-direction:column;gap:4px;margin:0}
+#app .match .upcoming small{font-size:9px;letter-spacing:1px}
+#app .match #next{width:min(100%,calc(var(--card)*.65),70px)}
+#app .match .resource{grid-column:1/-1;gap:6px;font:700 17px DM;height:24px;padding:0}
+#app .match .resource svg{width:20px;height:21px}
+#app .match .meter{height:14px}
+#app .match .controls #hint,#app .match #ability[hidden]{display:none}
+#app .match #ability:not([hidden]){display:grid;place-items:center;min-height:34px;height:100%;font-size:12px;margin:0;padding:0 3px;text-align:center;line-height:1.1}
+#app .match .controls:has(#ability:not([hidden])) .resource{padding-right:56%}
+#app .match .controls #ability:not([hidden]){position:absolute;bottom:calc(var(--b) + 1px);right:calc(var(--r) + 6px);height:34px;width:calc(var(--w)*.53);grid-column:auto}
+#app .dropMark{position:absolute;pointer-events:none;transform:translate(-50%,-50%);width:9%;aspect-ratio:1;border:2px solid #cdfff1;border-radius:50%;animation:placed .32s ease-out both}
+@keyframes placed{to{opacity:0;transform:translate(-50%,-50%) scale(1.75)}}
 .enter{animation-duration:.22s}
-.match.enter{animation:fieldIn .24s ease-out}
-@keyframes fieldIn{from{opacity:.38;transform:translateY(4px)}}
-.reduce .enter,.reduce #gate,.reduce #gate *{transition:none!important;animation:none!important}
-@media(max-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
- .match,.match.commanding:has(#ability:not([hidden])){
-  --left:env(safe-area-inset-left,0px);--right:env(safe-area-inset-right,0px);
-  --usable:calc(100dvh - var(--t) - var(--b));
-  --wide:calc((100vw - var(--left) - var(--right)) * .975);
-  --extra:0px;--battle-width:min(var(--wide),calc((var(--usable) - 88px - var(--extra)) / 1.51));
-  padding:var(--t) var(--right) var(--b) var(--left);gap:4px;align-items:center
- }
- .match.commanding,.match.commanding:has(#ability:not([hidden])){--extra:39px}
- .match .field,.match.commanding .field{width:var(--battle-width);height:calc(var(--battle-width)*1.25);border-radius:6px;box-shadow:0 0 0 1px #cdaf72,0 0 0 3px #081d24}
- .match .panel,.match.commanding .panel{align-self:center;width:min(var(--wide),calc(var(--battle-width)*1.08));border-radius:9px;box-shadow:none;border:1px solid #b992535e}
- .match .status{height:44px;min-height:44px;grid-template-columns:1.3fr 1fr 1fr 44px;padding:0 0 0 9px;gap:2px}
- .match .status .square{width:44px;height:42px;min-width:0;padding:0;box-shadow:none;border:0;background:none}
- .match .status .square svg{width:21px}
- .match .combatant .avatar{display:block;width:clamp(25px,7.2vw,34px);box-shadow:none}
- .match .combatant b{font:700 18px DM}
- .match .status .combatant{gap:7px}
- .match .status .timing b{font-size:clamp(18px,5.8vw,26px)}
- .match .controls,.match.commanding .controls,.match.commanding .controls:has(#ability:not([hidden])){display:grid;grid-template-columns:14% minmax(0,1fr);padding:7px 5px 3px;gap:3px 6px}
- .match .hand{gap:5px}
- .match .hand .card{height:calc(var(--battle-width)*.245);aspect-ratio:auto;min-height:0}
- .match .hand .card .art{background-repeat:no-repeat}
- .match .hand .cardName{font-size:13cqi;bottom:5%}
- .match .upcoming{max-width:100%}
- .match #next{width:min(100%,13vw,60px)}
- .match .resource{height:20px;gap:5px;padding:0 1px}
- .match .resource svg{height:19px;width:18px}
- .match .meter{height:13px}
- .match .controls #hint,.match.commanding .controls #hint{display:none}
- .match.commanding .controls #hint{display:grid;height:36px;min-height:36px}
- .match.commanding .controls:has(#ability:not([hidden])) #hint{display:none}
- .match.commanding .controls #ability:not([hidden]){height:36px;min-height:36px;font-size:13px}
+.match.enter{animation:fieldIn .22s ease-out}
+@keyframes fieldIn{from{opacity:.4;translate:0 3px}}
+@media(orientation:portrait) and (max-aspect-ratio:1/2) and (min-height:730px){
+ #app .match{--bottom:calc(var(--card) + 96px)}
+ #app .match .controls{grid-template-columns:1fr auto;grid-template-rows:var(--card) 24px 44px;gap:6px 12px;padding-top:12px}
+ #app .match .hand{grid-area:1/1/2/3}
+ #app .match .resource,#app .match .controls:has(#ability:not([hidden])) .resource{grid-area:2/1/3/3;padding:0}
+ #app .match .handHead{grid-area:3/2}
+ #app .match .upcoming{flex-direction:row;gap:8px}
+ #app .match #next{width:42px}
+ #app .match .controls #hint,#app .match .controls #ability:not([hidden]){position:static;display:grid;grid-area:3/1;width:100%;height:42px;min-height:0;margin:0;align-content:center;justify-items:start;text-align:left;padding:0}
+ #app .match .controls #ability:not([hidden]){justify-items:center}
+ #app .match .controls #hint b{font-size:13px;margin:0}
+ #app .match .controls #hint span{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px;line-height:1.1}
+ #app .match .controls:has(#ability:not([hidden])) #hint{display:none}
 }
-@media(orientation:landscape) and (max-height:580px){
- .match .hand{width:min(100%,38dvh);gap:6px}
- .match .panel{padding:6px;gap:5px}
- .match .controls{justify-items:stretch}
- .match .status .square{height:38px;width:42px}
- .match .handHead{justify-content:center}
- .match .resource{height:21px}
- .match .upcoming{flex-direction:row}
- .match #next{width:clamp(24px,8dvh,36px)}
+/* In landscape the map can use the entire height. Put the decks along its
+   lower right edge, outside the deployment coordinates. */
+@media(orientation:landscape){
+ #app .match{
+  --rail:min(33vw,calc(var(--h)*.56));--board:min(calc(var(--w) - var(--rail)),calc(var(--h)*.8));
+  --wing:max(0px,calc((var(--w) - var(--board) - var(--rail))*.5));
+  --card:min(calc(var(--rail)*.49),calc((var(--h) - 147px)*.47))
+ }
+ #app .match .field{left:calc(var(--l) + var(--wing));top:calc(var(--t) + (var(--h) - var(--board)*1.25)*.5)}
+ #app .field:before,#app .field:after{transform:translateX(-100%) scaleX(-1);background-image:linear-gradient(90deg,#05202770,#02131bee 55%),var(--terrain);mask-image:linear-gradient(90deg,black,transparent 95%)}
+ #app .field:after{transform:translateX(100%) scaleX(-1);background-image:linear-gradient(90deg,#02131bee 45%,#05202770),var(--terrain);mask-image:linear-gradient(90deg,transparent 5%,black)}
+ #app .match .status,#app .match .controls{width:var(--rail);left:auto;right:var(--r);background:linear-gradient(90deg,#02151c80,#031921ee);padding:5px 9px;gap:6px}
+ #app .match .status{top:var(--t);height:60px;grid-template-columns:1fr 1fr 1fr 39px;gap:2px;padding:0 3px}
+ #app .match .status .square{width:39px;height:44px}
+ #app .match .combatant{flex-direction:column;gap:2px}
+ #app .match .combatant .avatar{width:24px}
+ #app .match .combatant b{font-size:15px}
+ #app .match .controls{bottom:var(--b);height:calc(var(--h) - 60px);display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}
+ #app .match .hand{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #app .match .upcoming{flex-direction:row;justify-content:space-between}
+ #app .match #next{width:clamp(23px,7dvh,52px)}
+ #app .match .handHead{height:clamp(23px,7dvh,52px)}
+ #app .match .controls #ability:not([hidden]){position:static;width:100%;height:35px;flex:none}
+ #app .match .controls:has(#ability:not([hidden])) .resource{padding:0}
+ #app .match.commanding{--card:min(calc(var(--rail)*.49),calc((var(--h) - 188px)*.47))}
+ #app .match .controls .resource{flex:none}
+ #app .match .hand .card{height:var(--card)}
+ #app .match .hand .card.picked{transform:translateY(-3px)}
 }
-/* On short portrait screens place the champion command beside a compact
-   meter, so summoning a champion never changes the canvas under a finger. */
-@media(orientation:portrait) and (max-height:740px) and (max-width:620px){
- .match,.match.commanding,.match.commanding:has(#ability:not([hidden])){
-  --extra:0px;--battle-width:min(var(--wide),calc((var(--usable) - 92px)/1.47));gap:3px
- }
- .match .hand .card{height:calc(var(--battle-width)*.209)}
- .match .status{height:42px;min-height:42px}
- .match .controls,.match.commanding .controls,.match.commanding .controls:has(#ability:not([hidden])){padding:5px 4px 2px;row-gap:2px;position:relative}
- .match.commanding .controls #hint{display:none}
- .match.commanding .controls .resource{height:32px}
- .match.commanding .controls:has(#ability:not([hidden])) .resource{padding-right:56%}
- .match.commanding .controls #ability:not([hidden]){grid-column:auto;position:absolute;right:3px;bottom:2px;width:54%;height:32px;min-height:32px;font-size:11px;line-height:1.1}
+@media(min-aspect-ratio:3/2) and (orientation:landscape){
+ #app .match{--rail:min(calc((var(--w) - var(--boardSide))*.5),38dvh);--boardSide:calc(var(--h)*.8);--board:var(--boardSide);--wing:calc((var(--w) - var(--board))*.5);--card:min(22dvh,calc((var(--wing) - 24px)*.56))}
+ #app .match.commanding{--card:min(22dvh,calc((var(--wing) - 24px)*.56))}
+ #app .match .status{right:auto;left:var(--l);display:flex;flex-direction:column;align-items:stretch;height:auto;gap:clamp(6px,2dvh,20px);width:var(--wing);padding:clamp(6px,1.5dvh,14px);background:linear-gradient(#02151edf,transparent)}
+ #app .match .status .timing{align-items:flex-start}
+ #app .match .status .timing b{font-size:clamp(21px,5dvh,42px)}
+ #app .match .status .square{position:absolute;right:2px;top:4px}
+ #app .match .combatant{flex-direction:row;justify-content:flex-start;gap:7px}
+ #app .match .combatant .avatar{width:clamp(26px,6dvh,48px)}
+ #app .match .combatant b{margin-left:auto;font-size:clamp(18px,4dvh,28px)}
+ #app .match .controls{right:auto;left:calc(var(--l) + var(--wing) + var(--board));width:var(--wing);height:auto;padding:10px;gap:9px;background:linear-gradient(transparent,#02151ecc 38%,#02151ef5)}
+ #app .match .hand{width:min(100%,40dvh);align-self:center}
+ #app .match .controls .resource{width:100%}
 }
-/* Tall phones have room to move Next below the hand and give all four
-   cards the full width. Keep the lower row stable when a skill appears. */
-@media(max-aspect-ratio:1/2) and (min-height:741px){
- .match,.match.commanding,.match.commanding:has(#ability:not([hidden])){
-  --battle-width:min(var(--wide),calc((var(--usable) - 148px)/1.56));gap:7px
- }
- .match .status{height:50px}
- .match .controls,.match.commanding .controls,.match.commanding .controls:has(#ability:not([hidden])){
-  grid-template-columns:1fr auto;grid-template-rows:auto 22px 44px;gap:6px 10px;padding:9px 7px 6px
- }
- .match .hand{grid-column:1/-1;grid-row:1;gap:7px}
- .match .hand .card{height:calc(var(--battle-width)*.29)}
- .match .resource{grid-column:1/-1;grid-row:2}
- .match .meter{height:16px}
- .match .handHead{grid-column:2;grid-row:3}
- .match .upcoming{flex-direction:row;gap:8px}
- .match .upcoming small{font-size:10px}
- .match #next{width:42px}
- .match .controls #hint,.match.commanding .controls #hint,.match.commanding .controls #ability:not([hidden]){
-  display:grid;grid-column:1;grid-row:3;height:42px;min-height:42px;text-align:left;justify-items:start;font-size:13px
- }
- .match.commanding .controls #ability:not([hidden]){justify-items:center}
- .match .controls #hint b{font-size:13px}
- .match .controls #hint span,.match.commanding .controls #hint span{font-size:11px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.1}
- .match .controls:has(#ability:not([hidden])) #hint{display:none}
+@media(min-aspect-ratio:3/2) and (min-height:540px){
+ #app .match .combatant span:not(.avatar){display:block;font-size:15px}
+ #app .match .matchInfo{display:block;padding-top:12px}
+ #app .match .controls #hint{display:block;text-align:left;min-height:56px;height:auto;font-size:14px}
+ #app .match .controls #hint span{display:block;font-size:13px}
+ #app .match .controls:has(#ability:not([hidden])) #hint{display:none}
+}
+@media(orientation:landscape) and (max-height:370px){
+ #app .match .controls{padding:4px 7px;gap:4px}
+ #app .match .handHead,#app .match #next{height:22px}
+ #app .match #next{width:22px}
 }
 </style>
 </head>
@@ -585,7 +629,7 @@ body[data-scene=match],body[data-scene=match] main{overscroll-behavior:none;touc
 <div class="trail"><div class="line"><span id="stage" role="status">Opening the kingdom</span><span id="pct">0%</span></div>
 <div class="trackload" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="fill" style="width:0"></div></div>
 <button id="retry" hidden>Retry</button><button id="leave" hidden>Main menu</button>
-<footer id="tips">v0.6.2 · Seamless Experience</footer></div></div></section>
+<footer id="tips">v0.6.3 · Battle Immersion</footer></div></div></section>
 <script id="boot">
 const gate=document.getElementById('gate'), stageLabel=document.getElementById('stage')
 const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
@@ -4343,7 +4387,7 @@ function deck(){
   <div class="grid">${available.map(c=>card(c.id,'inspect-'+c.id)).join('')||btn('clearFilters','Clear filters','plain')}</div></section></div></div>`
 }
 function refreshUpgrade(id){
-  const root=$('.collection'),y=root.scrollTop,dy=dlg.scrollTop
+  const root=$('.collection'),y=root.scrollTop
   $('.deckTop .chip').innerHTML=coin(P.gold)
   for(const b of root.querySelectorAll('.card[data-id]')){
     const n=+b.dataset.id
@@ -4356,7 +4400,7 @@ function refreshUpgrade(id){
   }
   inspect(id)
   dlg.querySelector('[data-do^="upgrade-"]:enabled')?.focus({preventScroll:true})
-  dlg.scrollTop=dy;root.scrollTop=y
+  root.scrollTop=y
   // Defer resorting until the user is done upgrading.
   if(levelFilter!=='Level'||stateFilter==='Upgradeable'||['Ready','Level'].includes(sortBy)){
     dlg.onclose=()=>{dlg.onclose=null;if(scene==='deck'&&!dlg.open){deck();$('.collection').scrollTop=y}}
@@ -4386,7 +4430,7 @@ function inspect(id){
     ${fields.filter(([,f])=>f(c)).map(([k,f])=>'<span>'+k+'</span><b>'+f(c)+'</b><b>'+(next?f(next):'—')+'</b>').join('')}</div>
     <p class="help">${c.kind==='spell'&&c.dmg?'Spells deal 32% damage to kingdom buildings. ':''}${c.count>1?c.count+' units per play. ':''}Gold available · ${P.gold} · ${P.copies[id]||0} card copies</p>
     ${!P.owned.includes(id)?unlockInfo(id):
-      (price?'<div class="copyBox">Matching copies'+trackBar(P.copies[id]||0,quote.copies)+'</div>'+btn('upgrade-'+id,(quote.ready?'Upgrade ':P.gold<price&&(P.copies[id]||0)>=quote.copies?'Need gold · ':'Requires '+quote.copies+' copies + ')+coin(price),'gold',quote.ready?'':'disabled'):'')+exchangeUI+masteryPanel(id)}` ,
+      (price?'<div class="copyBox">Matching copies'+trackBar(P.copies[id]||0,quote.copies)+'</div>'+btn('upgrade-'+id,(quote.ready?'Upgrade ':P.gold<price&&(P.copies[id]||0)>=quote.copies?'Need gold · ':'Requires '+quote.copies+' copies + ')+coin(price),'gold',quote.ready?'':'disabled'):btn('upgrade-'+id,'Max level · '+lv,'gold','disabled'))+exchangeUI+masteryPanel(id)}` ,
     false,c.rarity+' · '+c.role+(c.fly?' · Flying':''))
 }
 document.addEventListener('change',e=>{
@@ -4455,7 +4499,7 @@ function settings(){
     ${toggle('environment','Living scenery')}${toggle('motion','Reduce motion')}${toggle('fps','Frame counter')}
     ${location.protocol==='https:'?btn('refreshGame','Check for latest version '+icon('next')):''}${sandboxProfile?'':btn('export','Export save '+icon('next'))+btn('import','Import save '+icon('next'))}
     ${btn('sandbox',sandboxProfile?'Exit developer mode':'Developer mode · Try all cards')}</div>
-    <p class="help">${sandboxProfile?'Temporary sandbox. Exit or reload to restore your profile.':persistent?'Saves automatically in this browser.':'Browser storage unavailable.'} Import a v0.1–v0.6.2 export here if your previous progress is missing.</p><p class="help">v0.6.2 · Seamless Experience · To install on iPhone, open in Safari, Share → Add to Home Screen.</p>`)
+    <p class="help">${sandboxProfile?'Temporary sandbox. Exit or reload to restore your profile.':persistent?'Saves automatically in this browser.':'Browser storage unavailable.'} Import a v0.1–v0.6.3 export here if your previous progress is missing.</p><p class="help">v0.6.3 · Battle Immersion · To install on iPhone, open in Safari, Share → Add to Home Screen.</p>`)
 }
 document.addEventListener('input',e=>{
   const k=e.target.dataset.volume
@@ -4674,7 +4718,7 @@ function battleGate(d,arena){
  app.inert=true
  gate.hidden=false;gate.inert=false;gate.className='versus'
  gate.style.setProperty('--back','url('+previews[arena.art]+')')
- gate.querySelector('#banner').innerHTML=`<small>${training?"Training":"Battle"} · v0.6.2</small><h2>${arena.name}</h2>
+ gate.querySelector('#banner').innerHTML=`<small>${training?"Training":"Battle"} · v0.6.3</small><h2>${arena.name}</h2>
  <div class="duel"><div class="blue">${avatar(P.avatar)}<strong>${esc(P.name)}</strong><small>You</small></div>
  <em>VS</em><div class="red">${avatar(avatars[d])}<strong>${opponents[d]}</strong><small>${modes[d]}</small></div></div>`
  const tips=['Tap a card, then tap the lower bank to deploy.','Flying troops can cross the river away from bridges.','Pull a pursuer into range of both towers.','Watch the next card to plan your push.','A destroyed side tower opens new deployment space.']
@@ -4683,6 +4727,35 @@ function battleGate(d,arena){
  tip();clearInterval(tipCycle);tipCycle=setInterval(tip,4500)
  return track('battle',6)
 }
+
+
+// touch
+// Only synthesize the click when the browser's compatibility click was cancelled.
+// Multi-touch and scroll gestures outside the arena remain native.
+let buttonTouch=null
+document.addEventListener('touchstart',e=>{
+ const b=e.target.closest('button[data-do]')
+ if(e.touches.length!==1||!b||b.disabled||b.closest('.hand')){
+  buttonTouch=null;return
+ }
+ const t=e.touches[0]
+ buttonTouch={button:b,id:t.identifier,x:t.clientX,y:t.clientY}
+},{passive:true})
+function moved(t,a){return Math.hypot(t.clientX-a.x,t.clientY-a.y)>10}
+document.addEventListener('touchmove',e=>{
+ if(buttonTouch&&(e.touches.length!==1||moved(e.touches[0],buttonTouch)))buttonTouch=null
+},{passive:true})
+document.addEventListener('touchcancel',()=>{buttonTouch=null},{passive:true})
+document.addEventListener('touchend',e=>{
+ const a=buttonTouch
+ buttonTouch=null
+ if(!a||!e.cancelable||e.defaultPrevented||e.touches.length)return
+ const t=e.changedTouches[0],b=a.button
+ if(!t||t.identifier!==a.id||moved(t,a)||!b.isConnected||b.disabled)return
+ if(!b.contains(document.elementFromPoint(t.clientX,t.clientY)))return
+ e.preventDefault()
+ if(e.defaultPrevented)b.click()
+},{passive:false})
 
 
 // app
@@ -4763,7 +4836,24 @@ function clearToast(){
 function close(){clearToast();dlg.close()}
 function modal(title,content,locked=false,sub='Briarfall'){
   clearToast()
-  dlg.innerHTML=(locked?'':square('close','close','Close'))+'<small class="kicker">'+sub+'</small><h2>'+title+'</h2>'+content
+  const markup=(locked?'':square('close','close','Close'))+'<small class="kicker">'+sub+'</small><h2>'+title+'</h2>'+content
+  // Keep the upgrade target connected across rapid taps, including the last one.
+  const existing=dlg.open&&dlg.querySelector('button[data-do^="upgrade-"]')
+  if(existing&&markup.includes('data-do="'+existing.dataset.do+'"')){
+    const temp=document.createElement('template')
+    temp.innerHTML=markup
+    const updated=temp.content.querySelector('button[data-do^="upgrade-"]')
+    const anchor=existing.getBoundingClientRect().top
+    for(const node of [...dlg.children])if(node!==existing)node.remove()
+    while(updated.previousSibling)dlg.insertBefore(temp.content.firstChild,existing)
+    existing.disabled=updated.disabled
+    existing.innerHTML=updated.innerHTML
+    updated.remove()
+    dlg.append(temp.content)
+    dlg.scrollTop+=existing.getBoundingClientRect().top-anchor
+    return
+  }
+  dlg.innerHTML=markup
   dlg.setAttribute('aria-label',title);dlg.className=locked?'locked':''
   if(!dlg.open)dlg.showModal()
   dlg.scrollTop=0
@@ -4776,7 +4866,7 @@ function home(){
   document.body.dataset.season=R.arenas[P.arena].art
   const [roadN,questN,masterN]=readyCounts(P)
   app.innerHTML=top()+`<section class="home enter">
-    <div class="title">${crest()}<h1>Briarfall</h1><div class="sub">${sandboxProfile?"Developer · Unsaved":"Seamless Experience"}</div></div>
+    <div class="title">${crest()}<h1>Briarfall</h1><div class="sub">${sandboxProfile?"Developer · Unsaved":"Battle Immersion"}</div></div>
     <div class="menu">
       ${btn('arena',icon('map',19)+R.arenas[P.arena].name+icon('next',18),'pickArena')}
       ${btn('battle',icon('battle',33)+'Battle','gold primary')}
@@ -4799,7 +4889,7 @@ function guide(){
   <h3>Contest the bloom</h3><p>A golden flower appears at 2:36 on the left bridge and changes sides every 36 seconds. The first troop there recovers up to 140 health and earns one aether.</p>
   <h3>Build a push</h3><p>Place a durable troop first and ranged support behind. Ground troops use bridges. Fliers go straight across. Cast Sunfall on groups, or bait a raider with a building.</p>
   <h3>Command a Champion</h3><p>Unlock Brann at 345 trophies or discover him in an eligible chest. Trigger Tideguard to cleanse and shield allies. Veyra is guaranteed at 540 trophies. Choose Starfold and tap a landing point to blink and root foes. Each costs two Aether. Use Q or the skill button while your Champion lives.</p>
-  <h3>Seamless Experience</h3><p>Open chests and claim milestones on Road to grow your collection. Each upgrade needs gold and matching copies. Look for Quests on the home screen and Mastery inside each card.</p>
+  <h3>Battle Immersion</h3><p>Open chests and claim milestones on Road to grow your collection. Each upgrade needs gold and matching copies. Look for Quests on the home screen and Mastery inside each card.</p>
   <h3>Wild tactics</h3><p>Choose Wild under Edition in Deck to browse the new cards. Legendary troops use passive talents and can fight beside a Champion. Poison and burning can coexist. Each refreshes instead of stacking. Bloomwake clears both. Split your line against piercing bolts and lightning. The strongest shield and strongest haste apply.</p>
   <h3>Choose your defenses</h3><p>Deck → Tower set changes both side towers and your keep. Each deck remembers its own defenses. Heavy walls and special attacks have trade-offs. In overtime, different sets compare their remaining share of starting fortress health.</p>
   <h3>Controls</h3><p>Keys 1–4 select cards. Escape cancels selection or pauses. Press P to pause. Victories earn gold, trophies and a treasure chest. Completed losses or draws build toward a chest. The vault has a free daily gift. Training uses level one cards without rewards.</p></article>
@@ -4844,7 +4934,7 @@ function hud(){
   <div class="resource">${icon('gem',29)}<strong id="mana"></strong><div class="meter"><div></div></div></div>
   <button id="ability" data-do="ability" hidden></button><div id="hint"></div></aside></div>`
   $('.match').classList.toggle('commanding',game.side[0].queue.some(i=>cards[i].skill))
-  $('.field').style.backgroundImage='url('+files[R.arenas[P.arena].art]+')'
+  $('.match').style.setProperty('--terrain','url('+files[R.arenas[P.arena].art]+')')
   const cv=$('#board')
   const w=Math.round(Math.max(520,Math.min(P.low?720:1120,cv.clientWidth*(P.low?1:Math.min(2,devicePixelRatio)))))
   cv.width=w;cv.height=Math.round(w*1.25)
@@ -4861,7 +4951,11 @@ function select(id){
     notify(lessons[lesson][3]);id=null
   }
   selected=id;aim=null
-  for(const b of document.querySelectorAll('.hand button'))b.classList.toggle('picked',id===+b.dataset.id)
+  for(const b of document.querySelectorAll('.hand button')){
+    const picked=id===+b.dataset.id
+    b.classList.toggle('picked',picked)
+    b.setAttribute('aria-pressed',String(picked))
+  }
   if(id===-1){
     $('#hint').innerHTML='<b>Starfold · Aim to blink</b><span>Tap within the violet ring. Pins nearby ground enemies for 2.6s.</span>'
     return
@@ -5071,6 +5165,15 @@ function deploy(e){
   }
   if(play(game,0,selected,x,y)){
     clearToast();refreshHand()
+    const field=$('.field')
+    if(field?.append&&!P.motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const ring=document.createElement('i')
+      ring.className='dropMark';ring.style.left=x/8+'%';ring.style.top=y/10+'%'
+      ring.setAttribute('aria-hidden','true')
+      field.append(ring)
+      ring.addEventListener('animationend',()=>ring.remove(),{once:true})
+      setTimeout(()=>ring.remove(),600)
+    }
     if(lesson>=0){
       game.units.forEach(u=>u.wait=0)
       if(++lesson>=lessons.length){lesson=-1;P.seen=true;notify('Take command · Destroy the red keep')}
@@ -5221,7 +5324,7 @@ bootStep('menu render','Ready')
 performance.mark('menu ready')
 reveal()
 if((location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')&&'serviceWorker' in navigator){
- navigator.serviceWorker.register('./sw.js?v=062',{updateViaCache:'none'}).catch(()=>notify('Offline installation unavailable'))
+ navigator.serviceWorker.register('./sw.js?v=063',{updateViaCache:'none'}).catch(()=>notify('Offline installation unavailable'))
 }
 
 })().catch(e=>failed(e,()=>location.reload()))</script>
