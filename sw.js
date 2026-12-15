@@ -1,6 +1,6 @@
 // Change CACHE on each release. Always attempt a fresh network navigation;
 // cache the canonical entry only, regardless of a shortcut's query string.
-const CACHE='briarfall-release-v06';
+const CACHE='briarfall-release-v061';
 const ROOT=new URL('./',self.location.href),INDEX=new URL('index.html',ROOT).href;
 const STATIC=['manifest.webmanifest','icon-192.png','icon-512.png'].map(path=>new URL(path,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
