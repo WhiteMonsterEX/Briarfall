@@ -2,13 +2,13 @@
   "id": "./",
   "name": "Briarfall: Kingdoms of the Wild",
   "short_name": "Briarfall",
-  "description": "The Living Battlefield · v0.8",
-  "start_url": "./index.html?launch=app&v=08",
+  "description": "Reforged · v0.9",
+  "start_url": "./index.html?launch=app&v=09",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#071f26",
-  "theme_color": "#071f26",
+  "background_color": "#14111b",
+  "theme_color": "#14111b",
   "icons": [
     {"src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
     {"src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
